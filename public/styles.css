@@ -1,6 +1,6 @@
 :root {
-  --azul: #1d4ed8;
-  --azul-osc: #1e3a8a;
+  --azul: #b94444;      
+  --azul-osc: #2f3640;  
   --gris: #f3f4f6;
   --borde: #d1d5db;
   --texto: #111827;
@@ -58,3 +58,6 @@ td button { padding: 4px 10px; font-size: .85rem; }
 .busqueda { border-top: 1px solid var(--borde); padding: 14px 0; }
 .busqueda form { display: flex; gap: 8px; flex-wrap: wrap; }
 .vacio { color: #6b7280; padding: 8px 0; }
+
+header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.logo { height: 56px; width: auto; }
