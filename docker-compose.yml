@@ -12,3 +12,5 @@ services:
       - .:/app
       - /app/node_modules
     restart: unless-stopped
+
+    mem_limit: 512m
