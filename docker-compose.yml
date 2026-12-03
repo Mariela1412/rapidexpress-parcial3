@@ -1,9 +1,11 @@
+name: yamivalencia-8049
+
 services:
   aplicacion:
     build: .
-    container_name: project-smariela
+    container_name: yamivalencia-8049
     ports:
-      - "8045:3000"
+      - "8049:3000"
     env_file:
       - .env
     volumes:
