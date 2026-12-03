@@ -144,7 +144,11 @@ B.get('/repartidores-disponibles', wrap(async (req, res) => {
 B.get('/pagos-revision', wrap(async (req, res) => {
   const P = cfg.pagos;
   const filtro = { [P.estado]: { $in: P.estadosRevision } };
-  if (req.query.estado) filtro[P.estado] = req.query.estado;
+  if (req.query.estado) {
+    if (!P.estadosRevision.includes(req.query.estado))
+      return res.status(400).json({ error: `Estado no válido. Usa: ${P.estadosRevision.join(' o ')}` });
+    filtro[P.estado] = req.query.estado;
+  }
   if (req.query.metodo) filtro[P.metodo] = { $regex: `^${escapar(req.query.metodo)}$`, $options: 'i' };
   const min = num(req.query.montoMin), max = num(req.query.montoMax);
   if (min !== undefined || max !== undefined) {
@@ -192,11 +196,6 @@ B.get('/repartidores-top', wrap(async (req, res) => {
 app.use('/api/busquedas', B);
 
 
-app.get('/api/esquema', wrap(async (req, res) => {
-  const out = {};
-  for (const n of Object.keys(cfg.colecciones)) out[n] = await col(n).findOne({});
-  res.json(out);
-}));
 
 function escapar(s) {
   return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

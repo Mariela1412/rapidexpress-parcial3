@@ -4,100 +4,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RapidExpress</title>
+  <link rel="icon" href="logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  
- <header>
-  <img src="logo.webp" alt="Logo RapidExpress" class="logo">
-  <h1>RapidExpress</h1>
-  <p>Gestión de clientes, repartidores y envíos</p>
-</header>
+  <div class="app">
+    <aside class="lateral">
+      <a class="marca" href="#envios" aria-label="RapidExpress, ir a envíos">
+        <img src="logo.webp" alt="" width="36" height="36">
+        <span>RapidExpress</span>
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#envios" data-vista="envios">Envíos</a>
+        <a href="#clientes" data-vista="clientes">Clientes</a>
+        <a href="#repartidores" data-vista="repartidores">Repartidores</a>
+        <a href="#reportes" data-vista="reportes">Reportes</a>
+      </nav>
+      <p class="estado-conexion" id="conexion">Conectando…</p>
+    </aside>
 
-  <nav id="tabs">
-    <button data-tab="clientes" class="active">Clientes</button>
-    <button data-tab="repartidores">Repartidores</button>
-    <button data-tab="envios">Envíos</button>
-    <button data-tab="busquedas">Búsquedas</button>
-  </nav>
-
-  <main>
-    <!-- CRUD genérico: se llena desde app.js -->
-    <section id="crud" class="panel">
-      <h2 id="crud-titulo"></h2>
-      <form id="crud-form">
-        <label for="crud-json">Documento (JSON)</label>
-        <textarea id="crud-json" rows="9" spellcheck="false"></textarea>
-        <input type="hidden" id="crud-id">
-        <div class="botones">
-          <button type="submit" id="crud-guardar">Guardar</button>
-          <button type="button" id="crud-cancelar" class="sec">Cancelar edición</button>
-          <button type="button" id="crud-plantilla" class="sec">Usar un documento como plantilla</button>
+    <main class="contenido" id="contenido">
+      <header class="cabecera">
+        <div>
+          <h1 id="titulo">Envíos</h1>
+          <p id="resumen" class="resumen"></p>
         </div>
-      </form>
-      <div id="crud-msg" class="msg"></div>
-      <div class="tabla-wrap" id="crud-tabla"></div>
-    </section>
+        <button class="btn primario" id="btn-nuevo" type="button">Nuevo envío</button>
+      </header>
 
-    <!-- Búsquedas -->
-    <section id="busquedas" class="panel oculto">
-      <h2>Búsquedas con filtros</h2>
+      <!-- Vista de colecciones (envíos, clientes, repartidores) -->
+      <section id="vista-lista" aria-labelledby="titulo">
+        <div class="barra">
+          <div class="filtros" id="filtros" role="group" aria-label="Filtrar por estado"></div>
+          <label class="buscar">
+            <span class="sr">Buscar</span>
+            <input type="search" id="buscar" placeholder="Buscar" autocomplete="off">
+          </label>
+        </div>
+        <div class="tabla-wrap" id="tabla"></div>
+      </section>
 
-      <div class="busqueda">
-        <h3>1. Envíos pendientes o en ruta</h3>
-        <form data-url="/api/busquedas/envios">
-          <select name="estado"><option value="">Pendiente y en ruta</option><option>pendiente</option><option>en ruta</option></select>
-          <input name="departamento" placeholder="Departamento">
-          <input name="costoMin" type="number" step="0.01" placeholder="Costo mín.">
-          <input name="costoMax" type="number" step="0.01" placeholder="Costo máx.">
-          <button>Buscar</button>
-        </form>
-        <div class="tabla-wrap"></div>
+      <!-- Vista de reportes -->
+      <section id="vista-reportes" hidden>
+        <div class="reportes" id="lista-reportes"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hoja lateral con el formulario -->
+  <dialog id="hoja" class="hoja" aria-labelledby="hoja-titulo">
+    <form id="form" novalidate>
+      <header class="hoja-cab">
+        <h2 id="hoja-titulo">Nuevo envío</h2>
+        <button type="button" class="btn icono" data-cerrar aria-label="Cerrar">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="hoja-cuerpo" id="campos"></div>
+      <footer class="hoja-pie">
+        <button type="button" class="btn peligro-texto" id="btn-eliminar" hidden>Eliminar</button>
+        <span class="espacio"></span>
+        <button type="button" class="btn" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn primario" id="btn-guardar">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirmación -->
+  <dialog id="confirmar" class="confirmar" aria-labelledby="confirmar-titulo">
+    <form method="dialog">
+      <h2 id="confirmar-titulo"></h2>
+      <p id="confirmar-texto"></p>
+      <div class="acciones">
+        <button class="btn" value="no">Cancelar</button>
+        <button class="btn peligro" value="si" id="confirmar-si">Eliminar</button>
       </div>
+    </form>
+  </dialog>
 
-      <div class="busqueda">
-        <h3>2. Repartidores disponibles por zona</h3>
-        <form data-url="/api/busquedas/repartidores-disponibles">
-          <select name="disponible"><option value="true">Disponibles</option><option value="false">No disponibles</option></select>
-          <input name="zona" placeholder="Zona (departamento)">
-          <button>Buscar</button>
-        </form>
-        <div class="tabla-wrap"></div>
-      </div>
-
-      <div class="busqueda">
-        <h3>3. Pagos que requieren revisión</h3>
-        <form data-url="/api/busquedas/pagos-revision">
-          <input name="estado" placeholder="Estado (pendiente o fallido)">
-          <input name="montoMin" type="number" step="0.01" placeholder="Monto mín.">
-          <input name="montoMax" type="number" step="0.01" placeholder="Monto máx.">
-          <input name="metodo" placeholder="Método de pago">
-          <button>Buscar</button>
-        </form>
-        <div class="tabla-wrap"></div>
-      </div>
-
-      <div class="busqueda">
-        <h3>4. Clientes con más envíos y costos acumulados</h3>
-        <form data-url="/api/busquedas/clientes-top">
-          <input name="minEnvios" type="number" min="1" placeholder="Mín. de envíos">
-          <input name="limite" type="number" min="1" placeholder="Cantidad a mostrar">
-          <button>Buscar</button>
-        </form>
-        <div class="tabla-wrap"></div>
-      </div>
-
-      <div class="busqueda">
-        <h3>5. Repartidores con alto volumen de entregas</h3>
-        <form data-url="/api/busquedas/repartidores-top">
-          <input name="minEntregas" type="number" min="1" placeholder="Mín. de envíos entregados">
-          <input name="limite" type="number" min="1" placeholder="Cantidad a mostrar">
-          <button>Buscar</button>
-        </form>
-        <div class="tabla-wrap"></div>
-      </div>
-    </section>
-  </main>
+  <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>

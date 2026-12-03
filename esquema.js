@@ -10,7 +10,7 @@ const leer = (obj, ruta) => ruta.split('.').reduce((o, k) => (Array.isArray(o) ?
   await client.connect();
   const db = client.db(process.env.DB_NAME || 'db_rapidexpress');
   const campos = {
-    envios: Object.values(cfg.envios).filter((v) => typeof v === 'string'),
+    envios: [cfg.envios.estado, cfg.envios.costo, cfg.envios.departamento, cfg.envios.idCliente, cfg.envios.idRepartidor],
     repartidores: [cfg.repartidores.disponibilidad, cfg.repartidores.zonaDepartamento],
     pagos: [cfg.pagos.estado, cfg.pagos.monto, cfg.pagos.metodo],
     clientes: [],
